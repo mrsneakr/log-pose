@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log Pose</title>
+<meta name="theme-color" content="#F2B82B">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a companion you glance at between episodes, quick and warm
+   IDEA a ship's log pose + logbook: where you are, where the needle points next
+   PICTURE the voyage: every saga a ribbon of episode cells, filled as you sail, a red needle on the next one
+   COLOUR gold #F2B82B field, plum #351E28 ink, red #D7263D needle; night = plum field, gold ink
+   TYPE Lilita One display + Rubik text
+   LAYOUT gold band with logo + big next-episode card; voyage ribbons; controls; saga/arc log; where-to-watch. Phone: one column */
+:root{color-scheme:light dark;--gold:#F2B82B;--gold2:#FFD166;--plum:#351E28;--red:#D7263D;
+--bg:light-dark(#FFFDF7,#140A0F);--ink:light-dark(#351E28,#F7EBD3);--soft:light-dark(#7A6670,#B8A6AE);
+--card:light-dark(#FFFFFF,#22121A);--line:light-dark(#EADFCB,#3A2530);--track:light-dark(#EFE6D6,#2E1C25);
+--band:light-dark(#F2B82B,#351E28);--bandInk:light-dark(#351E28,#FFD166);--hatch:light-dark(#D9CDBB,#4A3540)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+.band{padding:20px max(4vw,16px) 24px;background:var(--band);color:var(--bandInk)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top svg{width:44px;height:44px;flex:none;border-radius:11px}
+.top h1{font-size:34px}
+.top p{margin:0;font-size:14px;opacity:.85}
+.sync{margin-left:auto;font-size:13px;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--bandInk) 12%,transparent);white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.next{background:var(--plum);color:#FFF4DC;border-radius:20px;padding:20px;position:relative}
+:root[data-theme=dark] .next{background:#4A2A38}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .next{background:#4A2A38}}
+.next .lbl{font-size:14px;color:var(--gold2)}
+.next .big{font-size:clamp(56px,13vw,88px);color:var(--gold)}
+.next .meta{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0 4px;font-size:15px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap}
+.c-canon{background:#2E7D4F;color:#fff}.c-mixed{background:#E8791E;color:#fff}.c-filler{background:#8C7A82;color:#fff}.c-acanon{background:#3F6FB5;color:#fff}
+.dp{background:var(--gold);color:var(--plum)}
+.where{font-size:14px;color:#E9D9BF;margin:8px 0 0}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.b-main{background:var(--gold);color:var(--plum);font-weight:700;font-size:18px;flex:1 1 180px}
+.b-main:active{transform:scale(.98)}
+.b-ghost{background:rgba(255,255,255,.12);color:#FFF4DC}
+.notice{border-radius:14px;padding:12px 14px;margin-top:12px;background:rgba(255,209,102,.16);font-size:14px;color:#FFE7A8}
+.notice b{color:var(--gold)}
+.side{display:flex;flex-direction:column;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:color-mix(in srgb,var(--bandInk) 9%,transparent);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:"Lilita One",Rubik,system-ui,sans-serif;font-weight:400;font-size:28px;line-height:1.1;white-space:nowrap}
+.stat span{font-size:13px}
+.upnext{background:color-mix(in srgb,var(--bandInk) 9%,transparent);border-radius:14px;padding:10px 12px;font-size:14px}
+.upnext ol{margin:4px 0 0;padding:0;list-style:none}
+.upnext li{display:flex;gap:8px;padding:3px 0;align-items:baseline}
+.upnext li b{min-width:3.2em;font-variant-numeric:tabular-nums}
+.upnext li span{color:inherit;opacity:.8}
+.sec{padding:24px max(4vw,16px)}
+.sec h2{font-size:28px;margin-bottom:12px}
+.voy{display:grid;gap:8px}
+.vrow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.vrow .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.vrow canvas{width:100%;height:22px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.ctrl label{font-size:14px;font-weight:500;display:block;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tx{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 12em}
+input[type=number]{font:inherit;font-size:16px;width:7em;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.b-plum{background:var(--plum);color:var(--gold2);font-weight:500}
+:root[data-theme=dark] .b-plum{background:var(--gold);color:var(--plum)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .b-plum{background:var(--gold);color:var(--plum)}}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border-radius:0;background:transparent;color:var(--ink);font-size:14px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--plum);font-weight:700}
+.tog{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--red)}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.saga{margin-top:14px}
+.saga>h3{font-size:22px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.saga>h3 small{font-family:Rubik;font-size:13px;color:var(--soft)}
+.arc{border-bottom:1px solid var(--line)}
+.arc>button{width:100%;background:none;color:var(--ink);text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 2px;border-radius:0}
+.arc .t{font-weight:700}
+.arc .r{color:var(--soft);font-size:13px;grid-column:1}
+.arc .s{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-size:13px;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--track);margin-top:4px;width:5.5em;margin-left:auto;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;padding:4px 0 14px}
+.ep{min-height:48px;padding:2px;border-radius:10px;background:var(--track);color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums;position:relative;line-height:1.1}
+.ep small{display:block;font-size:10px;opacity:.75}
+.ep.f{background:repeating-linear-gradient(135deg,var(--track) 0 5px,var(--hatch) 5px 7px)}
+.ep.s1{background:var(--gold);color:var(--plum);font-weight:700}
+.ep.s2{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--gold) 45%,var(--track)) 0 5px,var(--track) 5px 8px);text-decoration:line-through}
+.ep.nx{outline:3px solid var(--red);outline-offset:1px}
+.ep .dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%}
+.arcnote{font-size:13px;color:var(--soft);margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--soft)}
+td.nr{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:#2E7D4F;font-weight:700}:root[data-theme=dark] .ok{color:#7CD69E}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;min-height:32px}
+.foot{font-size:13px;color:var(--soft);padding:8px max(4vw,16px) 40px}
+.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.vrow{grid-template-columns:7.2em minmax(0,1fr) 3em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}.top h1{font-size:30px}}
+@media(prefers-reduced-motion:no-preference){.next .big{transition:transform .25s}.bump{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD166"/><stop offset="1" stop-color="#F2B82B"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#lg)"/><g fill="#351E28" transform="translate(112.64 112.64) scale(2.8672)"><rect x="8" y="30" width="18" height="40" rx="9"/><rect x="30" y="8" width="18" height="84" rx="9"/><rect x="52" y="20" width="18" height="60" rx="9"/><rect x="74" y="14" width="18" height="72" rx="9"/></g></svg>
+    <div><h1>Log Pose</h1><p>Dein One-Piece-Kompass · 1180 Folgen</p></div>
+    <span class="sync" id="sync">Lade…</span>
+  </div>
+  <div class="hero">
+    <div class="next" id="next" aria-live="polite"></div>
+    <div class="side">
+      <div class="stats" id="stats"></div>
+      <div class="upnext" id="upnext"></div>
+    </div>
+  </div>
+</div></header>
+
+<section class="sec"><div class="wrap">
+  <h2>Deine Reise</h2>
+  <div class="voy" id="voy"></div>
+  <div class="legend"><span><i style="background:var(--gold)"></i>gesehen</span><span><i style="background:repeating-linear-gradient(135deg,var(--track) 0 3px,var(--hatch) 3px 5px)"></i>Filler (wird übersprungen)</span><span><i style="background:var(--track)"></i>noch offen</span><span><i style="background:var(--red)"></i>nächste Folge</span></div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap ctrl">
+  <div class="panel">
+    <label for="jump">Ich bin bei Folge …</label>
+    <div class="row"><input type="number" id="jump" min="0" max="1180" inputmode="numeric" placeholder="z. B. 130"><button class="b-plum" id="jumpBtn">Bis hier gesehen</button></div>
+    <p class="hint">Markiert alle Folgen bis dahin als gesehen. Einzelne Folgen tippst du unten im Logbuch an.</p>
+  </div>
+  <div class="panel">
+    <label id="modeL">Filler</label>
+    <div class="seg" role="group" aria-labelledby="modeL" id="mode">
+      <button data-m="skip">Alle skippen</button><button data-m="best">Nur G-8</button><button data-m="all">Alle schauen</button>
+    </div>
+    <label class="tog"><input type="checkbox" id="films"> Film-Tie-ins mitnehmen (Strong World, Z, Gold, Stampede, Red)</label>
+    <p class="hint">Gemischte Folgen bleiben immer drin: dort einfach zu den Story-Szenen vorspulen.</p>
+  </div>
+  <div class="panel">
+    <label for="ghRepo">GitHub-Sync</label>
+    <div id="ghForm">
+      <div class="row"><input id="ghRepo" class="tx" placeholder="deinname/log-pose" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="row" style="margin-top:8px"><input id="ghTok" class="tx" type="password" placeholder="Token (github_pat_…)" autocomplete="off"><button class="b-plum" id="ghBtn">Verbinden</button></div>
+    </div>
+    <div id="ghOn" hidden><p style="margin:0">Verbunden mit <b id="ghName"></b>, Zweig <code>data</code>.</p><div class="row" style="margin-top:8px"><button class="b-plum" id="ghNow">Jetzt abgleichen</button><button class="danger" id="ghOff">Trennen</button></div></div>
+    <p class="hint" id="ghMsg">Speichert deinen Fortschritt als <code>progress.json</code> im Repo, damit er auf jedem Gerät gleich ist.</p>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <h2>Logbuch</h2>
+  <p class="hint" style="margin-top:-6px">Arc antippen, dann Folgen: 1× gesehen · 2× übersprungen · 3× zurücksetzen. Codes wie „S6·F1“ = Staffel/Folge bei Disney+.</p>
+  <div id="log"></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>Wo auf Deutsch?</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Folgen</th><th>Deutscher Dub in deinen Abos</th><th>Sonst</th></tr></thead><tbody id="where"></tbody></table></div>
+  <details><summary>Disney+ Staffeln ↔ Folgennummern</summary><div class="scroll"><table><thead><tr><th>Disney+</th><th>Folgen</th><th>Inhalt</th></tr></thead><tbody id="dpt"></tbody></table></div>
+  <p class="hint">Disney+ nutzt die internationale Toei-Einteilung, nicht die deutschen TV-Staffeln. S13–S16 sind direkt an den Disney+-Folgentiteln geprüft, S1–S12 über die Disney+-Startmeldungen (S1–3 = 1–92, S4–8 = 93–206, S9–16 = 207–405) und die identische Toei-Einteilung bei Netflix.</p></details>
+</div></section>
+
+<div class="foot wrap">
+  <details><summary>Quellen &amp; Stand (28.11.2026)</summary>
+  <p>Filler/Canon/Gemischt: animefillerlist.com (bis Folge 1168, 94 Filler); 1169–1180 Elbaph laut opfillerlist.org &amp; animefillerlist.tv komplett Canon. Arc-Grenzen: One Piece Wiki „Story Arcs“ + Wikipedia „One Piece (1999 TV series)“. Disney+: anime2you (3.9., 17.9., 24.9.2026), Disney+-Katalogseiten (S13–S16 mit Folgennummern). Netflix: anime2you/OPwiki (neue Synchro 1–130). ADN 1–516 alte Synchro (anime2you). Anime pausiert nach Folge 1180 bis 2027.</p>
+  <p>„Nur G-8“ ist meine Empfehlung: der Filler-Arc mit dem besten Ruf. Ice Hunter, Little East Blue &amp; Co. sind Geschmackssache.</p>
+  <p><b>Backup</b> – Fortschritt als Code sichern oder auf ein anderes Gerät übertragen:</p>
+  <div class="row"><button class="b-plum" id="expBtn">Code kopieren</button><input id="impIn" placeholder="Code einfügen" style="font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 12em"><button class="b-plum" id="impBtn">Laden</button></div>
+  <p class="hint" id="bkMsg"></p>
+  <button class="danger" id="reset">Alles zurücksetzen</button> <span id="resetQ"></span>
+  </details>
+</div>
+
+<script>
+{
+const TOTAL=1180, KEY='logpose.v1';
+const FILLER=[[54,60],[98,99],[102,102],[131,143],[196,206],[220,225],[279,283],[291,292],[303,303],[317,319],[326,336],[382,384],[406,407],[426,429],[457,458],[492,492],[542,542],[575,578],[590,590],[626,627],[747,750],[780,782],[895,896],[907,907],[1029,1030]];
+const MIXED=[[45,47],[61,61],[68,69],[101,101],[226,226],[354,354],[421,421],[489,489],[520,520],[574,574],[625,625],[628,628],[633,633],[653,653],[657,657],[679,679],[690,690],[731,731],[738,738],[751,751],[777,778],[789,789],[803,803],[807,807],[878,879],[881,885],[887,890],[924,924],[988,989],[991,991]];
+const ACANON=[[50,51],[93,93],[213,216],[418,420],[453,456],[497,499],[506,506],[737,737],[775,775],[1084,1084]];
+const FNAME=[[54,60,'Warship Island'],[98,99,'Alabasta-Filler'],[102,102,'Alabasta-Filler'],[131,135,'Nach Alabasta'],[136,138,'Ziegeninsel'],[139,143,'Ruluka'],[196,206,'G-8'],[220,224,"Ocean's Dream"],[225,225,'Foxys Rückkehr'],[279,283,'Rückblick-Specials'],[291,292,'Boss Luffy'],[303,303,'Boss Luffy'],[317,319,'Water-7-Filler'],[326,335,'Ice Hunter'],[336,336,'Chopperman'],[382,384,'Spa Island'],[406,407,'Boss Luffy'],[426,429,'Little East Blue'],[457,458,'Rückblick'],[492,492,'Toriko-Crossover'],[542,542,'Toriko-Crossover'],[575,578,"Z's Ambition"],[590,590,'Toriko × Dragon Ball'],[626,627,'Caesar Retrieval'],[747,750,'Silver Mine'],[780,782,'Marine Rookie'],[895,896,'Cidre Guild'],[907,907,'Romance-Dawn-Special'],[1029,1030,'Utas Vergangenheit']];
+const FILM=[[426,429],[575,578],[747,750],[895,896],[1029,1030]];
+const TOP=[[196,206]];
+const SAGAS=[
+ ['East Blue',[[1,3,'Romance Dawn'],[4,8,'Orange Town'],[9,18,'Syrup Village'],[19,30,'Baratie'],[31,44,'Arlong Park'],[45,53,'Loguetown'],[54,61,'Warship Island']]],
+ ['Alabasta',[[62,63,'Reverse Mountain'],[64,67,'Whisky Peak'],[68,69,'Koby & Helmeppo'],[70,77,'Little Garden'],[78,91,'Drumm'],[92,130,'Alabasta'],[131,135,'Nach Alabasta'],[136,138,'Ziegeninsel'],[139,143,'Ruluka']]],
+ ['Himmelsinsel',[[144,152,'Jaya'],[153,195,'Skypia'],[196,206,'G-8']]],
+ ['Water 7',[[207,219,'Long Ring Long Land'],[220,224,"Ocean's Dream"],[225,228,'Foxys Rückkehr'],[229,263,'Water 7'],[264,312,'Enies Lobby'],[313,325,'Nach Enies Lobby'],[326,335,'Ice Hunter'],[336,336,'Chopperman']]],
+ ['Thriller Bark',[[337,381,'Thriller Bark'],[382,384,'Spa Island']]],
+ ['Gipfelkrieg',[[385,405,'Sabaody Archipel'],[406,407,'Boss Luffy'],[408,421,'Amazon Lily'],[422,425,'Impel Down'],[426,429,'Little East Blue'],[430,456,'Impel Down (Forts.)'],[457,489,'Marineford'],[490,516,'Nach dem Krieg']]],
+ ['Fischmenscheninsel',[[517,522,'Rückkehr nach Sabaody'],[523,574,'Fischmenscheninsel'],[575,578,"Z's Ambition"]]],
+ ['Dressrosa',[[579,625,'Punk Hazard'],[626,628,'Caesar Retrieval'],[629,746,'Dressrosa'],[747,750,'Silver Mine']]],
+ ['Whole Cake Island',[[751,779,'Zou'],[780,782,'Marine Rookie'],[783,877,'Whole Cake Island']]],
+ ['Wano',[[878,889,'Reverie'],[890,1085,'Wano Kuni']]],
+ ['Final Saga',[[1086,1155,'Egghead'],[1156,1180,'Elbaph']]]];
+const DPLUS=[[1,1,61,'East Blue'],[2,62,77,'Auf die Grand Line'],[3,78,92,'Drumm'],[4,93,130,'Alabasta'],[5,131,143,'TV Original (Filler)'],[6,144,173,'Jaya / Skypia'],[7,174,195,'Skypia: Goldene Glocke'],[8,196,206,'G-8 (Navaron)'],[9,207,228,'Foxy / Davy Back Fight'],[10,229,263,'Water 7'],[11,264,284,'Enies Lobby'],[12,285,306,'CP9'],[13,307,325,'Abschied von der Flying Lamb'],[14,326,336,'TV Original 2 (Ice Hunter)'],[15,337,381,'Thriller Bark'],[16,382,405,'Sabaody Archipel']];
+const WHERE=[[1,130,'Netflix (neue Synchro, „Luffy“) · Disney+ (alte Synchro, „Ruffy“)','Crunchyroll OmU'],[131,384,'Disney+ (alte Synchro)','Crunchyroll OmU · ADN Dub'],[385,405,'Disney+: Titel nur englisch, deutsche Tonspur unsicher','ADN Dub · Crunchyroll OmU'],[406,516,'keiner (Dub nur bei ADN, kein Abo)','Crunchyroll OmU'],[517,1088,'keiner','Crunchyroll OmU · ProSieben Maxx/Joyn bei Wiederholungen'],[1089,1180,'keiner (Netflix &amp; Crunchyroll nur OmU)','Dub bis 1122 lief auf ProSieben Maxx/Joyn']];
+const RUN={1:0};const inR=(e,rs)=>rs.some(([a,b])=>e>=a&&e<=b);
+const TYPE=new Array(TOTAL+1);
+for(let e=1;e<=TOTAL;e++)TYPE[e]=inR(e,FILLER)?'filler':inR(e,MIXED)?'mixed':inR(e,ACANON)?'acanon':'canon';
+const TL={canon:'Canon',mixed:'Gemischt',filler:'Filler',acanon:'Anime-Canon'};
+const ARC=new Array(TOTAL+1),SAGA=new Array(TOTAL+1);
+SAGAS.forEach(([s,arcs],si)=>arcs.forEach(a=>{for(let e=a[0];e<=a[1];e++){ARC[e]=a;SAGA[e]=si}}));
+const fname=e=>{const f=FNAME.find(([a,b])=>e>=a&&e<=b);return f?f[2]:''};
+const dcode=e=>{const d=DPLUS.find(([,a,b])=>e>=a&&e<=b);return d?'S'+d[0]+'·F'+(e-d[1]+1):''};
+const whereOf=e=>WHERE.find(([a,b])=>e>=a&&e<=b);
+
+let S={st:new Uint8Array(TOTAL+1),mode:'best',films:false,t:0};
+const hist=[];
+const enc=v=>{const r=[];let a=0;for(let e=1;e<=TOTAL+1;e++){const on=e<=TOTAL&&S.st[e]===v;if(on&&!a)a=e;if(!on&&a){r.push([a,e-1]);a=0}}return r};
+const ser=()=>({v:1,seen:enc(1),skip:enc(2),mode:S.mode,films:S.films,t:S.t});
+const load=d=>{const st=new Uint8Array(TOTAL+1);(d.seen||[]).forEach(([a,b])=>{for(let e=Math.max(1,a);e<=Math.min(TOTAL,b);e++)st[e]=1});(d.skip||[]).forEach(([a,b])=>{for(let e=Math.max(1,a);e<=Math.min(TOTAL,b);e++)st[e]=2});S={st,mode:['skip','best','all'].includes(d.mode)?d.mode:'best',films:!!d.films,t:+d.t||0}};
+const planned=e=>TYPE[e]!=='filler'||S.mode==='all'||(S.mode==='best'&&inR(e,TOP))||(S.films&&inR(e,FILM));
+const nextEp=()=>{for(let e=1;e<=TOTAL;e++)if(!S.st[e]&&planned(e))return e;return 0};
+const lastSeen=()=>{for(let e=TOTAL;e>0;e--)if(S.st[e]===1)return e;return 0};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtR=(a,b)=>a===b?String(a):a+'–'+b;
+const groups=list=>{const g=[];list.forEach(e=>{const l=g[g.length-1];if(l&&l[1]===e-1&&fname(e)===fname(l[0]))l[1]=e;else g.push([e,e])});return g};
+
+function renderNext(){
+  const n=nextEp(),el=$('next');
+  if(!n){el.innerHTML='<div class="lbl">Logbuch</div><div class="big">Alles gesehen!</div><p class="where">Folge 1181 kommt 2027. Bis dahin: Manga ab Kapitel 1157?</p>';return}
+  const a=ARC[n],w=whereOf(n),t=TYPE[n];
+  const ls=lastSeen(),gap=[];for(let e=ls+1;e<n;e++)if(!S.st[e]&&!planned(e))gap.push(e);
+  let note='';
+  if(gap.length){note='<div class="notice">Übersprungen: '+groups(gap).map(([x,y])=>'<b>'+fmtR(x,y)+'</b> '+esc(fname(x)))
+.join(' · ')+'. Du machst direkt mit Folge '+n+' weiter.</div>'}
+  const tip=t==='mixed'?'<div class="notice">Gemischte Folge: Filler-Szenen vorspulen, Story-Teile schauen.</div>':t==='filler'?'<div class="notice">Filler ('+esc(fname(n))+'). Du hast ihn bewusst eingeplant.</div>':'';
+  const ahead=[];for(let e=n+1;e<=TOTAL&&ahead.length<40;e++)ahead.push(e);
+  const blk=[];let i=0;while(i<ahead.length&&!planned(ahead[i]))i++;
+  const fb=[];for(let e=n+1;e<=TOTAL;e++){if(!S.st[e]&&!planned(e))fb.push(e);else if(fb.length)break;else break}
+  const soon=fb.length?'<div class="notice">Danach folgen Filler: <b>'+fmtR(fb[0],fb[fb.length-1])+'</b> '+esc(fname(fb[0]))+'. Die überspringt der Kompass automatisch.</div>':'';
+  el.innerHTML='<div class="lbl">Als Nächstes</div><div class="big" id="bigNum">Folge '+n+'</div>'+
+  '<div class="meta"><span>'+esc(a[2])+' · '+fmtR(a[0],a[1])+'</span>'+(dcode(n)?'<span class="chip dp">Disney+ '+dcode(n)+'</span>':'')+'<span class="chip c-'+t+'">'+TL[t]+'</span></div>'+
+  '<p class="where">Deutsch: '+w[2]+'</p>'+
+  '<div class="btns"><button class="b-main" id="seenBtn">Gesehen ✓</button><button class="b-ghost" id="skipBtn">Überspringen</button><button class="b-ghost" id="undoBtn"'+(hist.length?'':' disabled style="opacity:.4"')+'>Rückgängig</button></div>'+note+tip+soon;
+  $('seenBtn').onclick=()=>{act(()=>{S.st[n]=1});const b=$('bigNum');if(b){b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),250)}};
+  $('skipBtn').onclick=()=>act(()=>{S.st[n]=2});
+  $('undoBtn').onclick=undo;
+}
+function renderStats(){
+  let seen=0,rest=0,restF=0,canonDone=0,canonAll=0;const n=nextEp();
+  for(let e=1;e<=TOTAL;e++){if(S.st[e]===1)seen++;if(!S.st[e]&&planned(e))rest++;if(!S.st[e]&&!planned(e)&&(!n||e>n))restF++;if(TYPE[e]!=='filler'){canonAll++;if(S.st[e])canonDone++}}
+  const pct=Math.floor(canonDone/canonAll*1000)/10;
+  const h=Math.round(rest*22/60);
+  $('stats').innerHTML=[[pct.toLocaleString('de-DE')+' %','der Story geschafft ('+seen+' gesehen)'],[rest,'Folgen noch vor dir'],['≈ '+h.toLocaleString('de-DE')+' h','Restzeit (22 min/Folge)'],[restF,'Filler, die du sparst']].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
+  const up=[];for(let e=(n||TOTAL)+1;e<=TOTAL&&up.length<5;e++)if(!S.st[e]&&planned(e))up.push(e);
+  $('upnext').innerHTML=up.length?'<b>Danach</b><ol>'+up.map(e=>'<li><b>'+e+'</b><span>'+esc(ARC[e][2])+(dcode(e)?' · '+dcode(e):'')+(TYPE[e]==='mixed'?' · gemischt':'')+'</span></li>').join('')+'</ol>':'<b>Danach</b><p style="margin:4px 0 0">Nichts mehr geplant.</p>';
+}
+const sagaR=SAGAS.map(([,arcs])=>[arcs[0][0],arcs[arcs.length-1][1]]);
+const maxLen=Math.max(...sagaR.map(([a,b])=>b-a+1));
+function renderVoy(){
+  const v=$('voy');
+  if(!v.children.length)v.innerHTML=SAGAS.map(([s],i)=>'<div class="vrow"><span class="n">'+esc(s)+'</span><canvas id="cv'+i+'" aria-label="Fortschritt '+esc(s)+'"></canvas><span class="p" id="pp'+i+'"></span></div>').join('');
+  drawVoy();
+}
+function drawVoy(){
+  const cs=getComputedStyle(document.documentElement),col=k=>cs.getPropertyValue(k).trim();
+  const probe=$('voy');const gold='#F2B82B',red='#D7263D';
+  const track=getComputedStyle(probe).getPropertyValue('--track')||'#EFE6D6';
+  const tr=document.createElement('i');tr.style.color='var(--track)';probe.appendChild(tr);const trackC=getComputedStyle(tr).color;tr.style.color='var(--hatch)';const hatchC=getComputedStyle(tr).color;tr.remove();
+  const n=nextEp();
+  sagaR.forEach(([a,b],i)=>{
+    const c=$('cv'+i);if(!c)return;const W=c.clientWidth,H=c.clientHeight;if(!W)return;const dpr=window.devicePixelRatio||1;
+    c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+    const len=b-a+1,w=W*len/maxLen,cw=w/len,y0=5,hh=H-10;
+    let done=0,tot=0;
+    for(let e=a;e<=b;e++){const X=(e-a)*cw;const st=S.st[e];
+      if(st===1){x.fillStyle=gold}else if(st===2){x.fillStyle='rgba(242,184,43,.45)'}else if(!planned(e)){x.fillStyle=hatchC}else{x.fillStyle=trackC}
+      x.fillRect(X,y0,Math.max(cw-(cw>3?1:0),.6),hh);
+      if(TYPE[e]!=='filler'){tot++;if(st)done++}}
+    if(n>=a&&n<=b){const X=(n-a)*cw+cw/2;x.fillStyle=red;x.fillRect(X-1.5,0,3,H);x.beginPath();x.moveTo(X-6,0);x.lineTo(X+6,0);x.lineTo(X,6);x.fill()}
+    $('pp'+i).textContent=tot?Math.floor(done/tot*100)+' %':'';
+  });
+}
+const open=new Set();
+function renderLog(){
+  const n=nextEp();
+  $('log').innerHTML=SAGAS.map(([s,arcs],si)=>{const [a,b]=sagaR[si];
+    return '<div class="saga"><h3>'+esc(s)+' <small>Folgen '+a+'–'+b+'</small></h3>'+arcs.map(arc=>{
+      const id=arc[0];let tot=0,dn=0,fil=0;for(let e=arc[0];e<=arc[1];e++){tot++;if(S.st[e])dn++;if(TYPE[e]==='filler')fil++}
+      const allF=fil===tot;const tag=allF?'<span class="chip c-filler">Filler</span>':fil?'<span class="chip c-filler">'+fil+' Filler drin</span>':'';
+      const rec=allF?(inR(arc[0],TOP)?' · Empfehlung: schauen':inR(arc[0],FILM)?' · nur mit Film':' · skippen'):'';
+      const dpa=dcode(arc[0]),dpb=dcode(arc[1]);
+      const isO=open.has(id);
+      let body='';
+      if(isO){body='<div class="eps">'+Array.from({length:tot},(_,k)=>{const e=arc[0]+k,t=TYPE[e];const dot=t==='mixed'?'<span class="dot" style="background:#E8791E"></span>':t==='acanon'?'<span class="dot" style="background:#3F6FB5"></span>':'';
+        return '<button class="ep'+(t==='filler'?' f':'')+(S.st[e]?' s'+S.st[e]:'')+(e===n?' nx':'')+'" data-e="'+e+'" aria-label="Folge '+e+' '+TL[t]+'">'+e+(dcode(e)?'<small>'+dcode(e)+'</small>':'')+dot+'</button>'}).join('')+'</div>'+
+        (fil&&!allF?'<p class="arcnote">Schraffiert = Filler, orange Punkt = gemischt, blauer Punkt = Anime-Canon.</p>':'')}
+      return '<div class="arc"><button data-a="'+id+'" aria-expanded="'+isO+'"><span class="t">'+esc(arc[2])+' '+tag+'</span><span class="r">Folge '+fmtR(arc[0],arc[1])+(dpa?' · Disney+ '+dpa+(arc[1]>arc[0]?' – '+dpb:''):'')+rec+'</span><span class="s">'+dn+'/'+tot+'<span class="bar"><i style="width:'+(dn/tot*100)+'%"></i></span></span></button>'+body+'</div>'}).join('')+'</div>'}).join('');
+}
+function renderStatic(){
+  $('where').innerHTML=WHERE.map(([a,b,d,o])=>'<tr><td class="nr" data-l="Folgen">'+a+'–'+b+'</td><td data-l="Dub">'+d+'</td><td data-l="Sonst">'+o+'</td></tr>').join('');
+  $('dpt').innerHTML=DPLUS.map(([s,a,b,t])=>'<tr><td class="nr">Staffel '+s+'</td><td class="nr">'+a+'–'+b+'</td><td>'+esc(t)+'</td></tr>').join('');
+}
+function renderMode(){document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));$('films').checked=S.films}
+function render(){renderNext();renderStats();renderVoy();renderLog();renderMode()}
+
+function act(fn){hist.push(ser());if(hist.length>30)hist.shift();fn();S.t=Date.now();persist();render()}
+function undo(){const d=hist.pop();if(!d)return;load(d);S.t=Date.now();persist();render()}
+
+$('log').addEventListener('click',ev=>{
+  const ep=ev.target.closest('.ep');if(ep){const e=+ep.dataset.e;act(()=>{S.st[e]=(S.st[e]+1)%3});return}
+  const ab=ev.target.closest('button[data-a]');if(ab){const id=+ab.dataset.a;open.has(id)?open.delete(id):open.add(id);renderLog()}
+});
+$('mode').addEventListener('click',ev=>{const b=ev.target.closest('button[data-m]');if(b&&b.dataset.m!==S.mode)act(()=>{S.mode=b.dataset.m})});
+$('films').addEventListener('change',ev=>act(()=>{S.films=ev.target.checked}));
+const doJump=()=>{const v=Math.round(+$('jump').value);if(!(v>=0&&v<=TOTAL))return;act(()=>{for(let e=1;e<=v;e++)if(!S.st[e])S.st[e]=1;for(let e=v+1;e<=TOTAL;e++)S.st[e]=0});$('jump').value='';const a=ARC[v+1];if(a)open.add(a[0]);renderLog()};
+$('jumpBtn').onclick=doJump;$('jump').addEventListener('keydown',e=>{if(e.key==='Enter')doJump()});
+$('reset').onclick=()=>{$('resetQ').innerHTML=' Wirklich? <button class="danger" id="resetY">Ja, löschen</button>';$('resetY').onclick=()=>{act(()=>{S.st=new Uint8Array(TOTAL+1)});$('resetQ').textContent=' Zurückgesetzt. Rückgängig geht oben.'}};
+
+$('expBtn').onclick=async()=>{const c='LP1:'+btoa(JSON.stringify(ser()));try{await navigator.clipboard.writeText(c);$('bkMsg').textContent='Kopiert. Irgendwo sicher ablegen (z. B. Notizen).'}catch(e){$('impIn').value=c;$('impIn').select();$('bkMsg').textContent='Code steht im Feld – bitte manuell kopieren.'}};
+$('impBtn').onclick=()=>{try{const v=$('impIn').value.trim();const d=JSON.parse(atob(v.replace(/^LP1:/,'')));if(!d||!Array.isArray(d.seen))throw 0;act(()=>{load(d)});$('impIn').value='';$('bkMsg').textContent='Fortschritt geladen.'}catch(e){$('bkMsg').textContent='Ungültiger Code.'}};
+
+/* --- GitHub-Sync: progress.json im Zweig "data" (löst keinen Pages-Build aus) --- */
+const GHK='logpose.gh',FILE='progress.json',BR='data';
+let gh=null;try{gh=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){}
+let ghSha=null,ghBusy=false,ghDirty=false,ghT=0;
+const API='https://api.github.com/repos/';
+const ghH=()=>({'Authorization':'Bearer '+gh.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const ghErr=e=>{const s=e&&e.status;return s===401?'GitHub: Token ungültig oder abgelaufen':s===403||s===404?'GitHub: kein Schreibzugriff aufs Repo':'GitHub nicht erreichbar · lokal gespeichert'};
+async function ghReq(path,opt={}){const r=await fetch(API+gh.repo+path,Object.assign({cache:'no-store'},opt,{headers:Object.assign(ghH(),opt.body?{'Content-Type':'application/json'}:{})}));if(!r.ok){const e=new Error('gh');e.status=r.status;throw e}return r.status===204?null:r.json()}
+async function ghEnsureBranch(){
+  try{await ghReq('/branches/'+BR);return}catch(e){if(e.status!==404)throw e}
+  const repo=await ghReq('');const ref=await ghReq('/git/ref/heads/'+encodeURIComponent(repo.default_branch));
+  await ghReq('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+BR,sha:ref.object.sha})});
+}
+async function ghPull(){
+  try{const j=await ghReq('/contents/'+FILE+'?ref='+BR);ghSha=j.sha;return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))))}
+  catch(e){if(e.status===404){ghSha=null;return null}throw e}
+}
+async function ghPut(){
+  const body={message:'Fortschritt: bis Folge '+lastSeen(),branch:BR,content:btoa(unescape(encodeURIComponent(JSON.stringify(ser()))))};
+  if(ghSha)body.sha=ghSha;
+  try{const j=await ghReq('/contents/'+FILE,{method:'PUT',body:JSON.stringify(body)});ghSha=j.content.sha}
+  catch(e){
+    if(e.status===404&&!ghSha){await ghEnsureBranch();return ghPut()}
+    if(e.status===409||e.status===422){const d=await ghPull();if(d&&(+d.t||0)>S.t){load(d);saveLocal();render();return}body.sha=ghSha;const j=await ghReq('/contents/'+FILE,{method:'PUT',body:JSON.stringify(body)});ghSha=j.content.sha;return}
+    throw e}
+}
+async function ghFlush(){if(!gh||ghBusy)return;ghBusy=true;
+  while(ghDirty){ghDirty=false;try{await ghPut();setSync('GitHub ✓ gespeichert')}catch(e){setSync(ghErr(e));break}}
+  ghBusy=false}
+function ghSchedule(){if(!gh)return;ghDirty=true;setSync('GitHub: speichere…');clearTimeout(ghT);ghT=setTimeout(ghFlush,2500)}
+async function ghSync(){if(!gh||ghBusy)return;ghBusy=true;setSync('GitHub: gleiche ab…');
+  try{const d=await ghPull();const rt=d?(+d.t||0):-1;
+    if(d&&rt>S.t){load(d);saveLocal();render();setSync('GitHub ✓ synchronisiert')}
+    else if(rt<S.t||!d){await ghPut();setSync('GitHub ✓ gespeichert')}
+    else setSync('GitHub ✓ synchronisiert')}
+  catch(e){setSync(ghErr(e))}
+  ghBusy=false;if(ghDirty)ghFlush()}
+function ghUI(){$('ghForm').hidden=!!gh;$('ghOn').hidden=!gh;if(gh)$('ghName').textContent=gh.repo}
+$('ghBtn').onclick=()=>{const repo=$('ghRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),token=$('ghTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){$('ghMsg').textContent='Repo bitte als name/repo angeben, z. B. deinname/log-pose.';return}
+  if(token.length<20){$('ghMsg').textContent='Token fehlt oder ist zu kurz.';return}
+  gh={repo,token};try{localStorage.setItem(GHK,JSON.stringify(gh))}catch(e){}
+  $('ghTok').value='';ghUI();ghSync()};
+$('ghOff').onclick=()=>{gh=null;ghSha=null;try{localStorage.removeItem(GHK)}catch(e){}ghUI();setSync('Gespeichert auf diesem Gerät')};
+$('ghNow').onclick=()=>ghSync();
+document.addEventListener('visibilitychange',()=>{if(!gh)return;if(document.visibilityState==='visible')ghSync();else if(ghDirty){clearTimeout(ghT);ghFlush()}});
+/* --- Speichern: sofort lokal, plus Cloud-Sync über dein Claude-Konto --- */
+let ref=null,writing=false,dirty=false,cloud=false;
+const setSync=t=>{$('sync').textContent=t};
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(ser()))}catch(e){}}
+async function pushRemote(){if(!ref)return;dirty=true;if(writing)return;writing=true;
+  while(dirty){dirty=false;try{await ref.set(ser());setSync('☁︎ gespeichert')}catch(e){if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*800));dirty=true}else{setSync('Nur auf diesem Gerät');ref=null;break}}}
+  writing=false}
+let deb=0;function persist(){saveLocal();ghSchedule();if(ref){setSync('Speichere…');clearTimeout(deb);deb=setTimeout(pushRemote,700)}}
+
+let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(local)load(local);else{for(let e=1;e<=130;e++)S.st[e]=1;S.t=0}
+renderStatic();render();setSync(local?'Gespeichert auf diesem Gerät':'Startwert: bis Folge 130');
+ghUI();if(gh)ghSync();
+const ro=new ResizeObserver(()=>drawVoy());ro.observe($('voy'));
+const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',drawVoy);
+new MutationObserver(drawVoy).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+(async()=>{
+  if(!window.claude||!window.claude.use){return}
+  let timer=setTimeout(()=>setSync('Cloud nicht erreichbar · lokal gespeichert'),10000);
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user){clearTimeout(timer);setSync('Nur auf diesem Gerät');return}
+    const uid=await user.id();if(!uid){clearTimeout(timer);setSync('Nur auf diesem Gerät');return}
+    ref=db.doc('data/users/'+uid+'/progress');
+    let first=true;
+    ref.onSnapshot(s=>{
+      if(s.metadata&&s.metadata.fromCache&&first)return;
+      clearTimeout(timer);
+      const d=s.exists?s.data():null;
+      if(d&&!(s.metadata&&s.metadata.hasPendingWrites)&&(+d.t||0)>S.t){load(d);saveLocal();render()}
+      else if(first&&(!d||(+d.t||0)<S.t)&&S.t>0){pushRemote()}
+      first=false;cloud=true;setSync('☁︎ synchronisiert');
+    },e=>{clearTimeout(timer);ref=null;setSync('Nur auf diesem Gerät')});
+  }catch(e){clearTimeout(timer);ref=null;setSync('Nur auf diesem Gerät')}
+})();
+}
+</script>
+</body>
+</html>
